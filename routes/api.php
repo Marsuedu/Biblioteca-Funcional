@@ -19,3 +19,6 @@ use App\Http\Controllers\BookApiController;
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
 });
+
+// Live search suggestions for books by title/author
+Route::get('/books/live-search', [BookApiController::class, 'searchLive'])->name('api.books.live-search');

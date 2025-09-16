@@ -111,4 +111,48 @@ class BookApiController extends Controller {
         ]);
     }
 
+    // Endpoint para búsqueda en vivo (JSON) por título/autor
+    public function searchLive(Request $request)
+    {
+        $request->validate([
+            'q' => 'required|string|min:2',
+            'limit' => 'nullable|integer|min:1|max:20',
+        ]);
+
+        $q = $request->input('q');
+        $limit = (int) ($request->input('limit', 8));
+
+        // Llamada rápida a Open Library
+        $response = Http::get('https://openlibrary.org/search.json', [
+            'q' => $q,
+            'limit' => $limit,
+        ]);
+
+        if (!$response->ok()) {
+            return response()->json(['results' => [], 'error' => 'service_unavailable'], 503);
+        }
+
+        $docs = $response->json('docs') ?? [];
+
+        $results = collect($docs)->map(function ($doc) {
+            $key = $doc['key'] ?? '';
+            $title = $doc['title'] ?? 'Sin título';
+            $author = isset($doc['author_name'][0]) ? $doc['author_name'][0] : 'Autor desconocido';
+            $cover = isset($doc['cover_i'])
+                ? 'https://covers.openlibrary.org/b/id/' . $doc['cover_i'] . '-M.jpg'
+                : asset('images/no-cover.png');
+            return [
+                'key' => $key,
+                'id' => str_replace('/works/', '', $key),
+                'title' => $title,
+                'author' => $author,
+                'cover' => $cover,
+                'year' => $doc['first_publish_year'] ?? null,
+            ];
+        })->values();
+
+        return response()->json(['results' => $results]);
+    }
+
 }
+

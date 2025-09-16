@@ -5,6 +5,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\BookApiController;
 use App\Http\Controllers\PrestamoController;
 use App\Http\Controllers\ReservaController;
+use App\Http\Controllers\BookReviewController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -85,3 +86,7 @@ Route::middleware('auth')->group(function () {
 
 // Rutas de autenticación proporcionadas por Laravel Breeze
 require __DIR__ . '/auth.php';
+
+// Endpoints JSON para reseñas (web guard)
+Route::get('/books/{id}/reviews', [BookReviewController::class, 'summary'])->name('books.reviews.summary');
+Route::post('/books/{id}/reviews', [BookReviewController::class, 'upsert'])->middleware('auth')->name('books.reviews.upsert');
